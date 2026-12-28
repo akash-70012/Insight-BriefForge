@@ -609,7 +609,7 @@ export function Workspace({
                   <div>
                     <h1 className="page-title">What did your client ask for?</h1>
                     <p className="text-sm text-muted-foreground mt-2">
-                      Paste an email, chat message, or project request. ClariScope isolates verbatim
+                      Paste an email, chat message, or project request. Insight isolates verbatim
                       facts, flags vague wording, and finds missing quote blockers.
                     </p>
                   </div>
@@ -690,7 +690,7 @@ export function Workspace({
                       </div>
                     </div>
                     <p id="input-helper" className="text-[11px] text-muted-foreground mt-2">
-                      Tip: Include any timeline, budget, pages, or features mentioned—ClariScope
+                      Tip: Include any timeline, budget, pages, or features mentioned—Insight
                       never guesses missing details.
                     </p>
                     {error && (
@@ -736,9 +736,9 @@ export function Workspace({
                 <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground">
                   <Info size={14} className="text-indigo-500 shrink-0 mt-0.5" />
                   <p>
-                    <span className="font-semibold text-foreground">Scope boundary:</span>{" "}
-                    ClariScope only extracts what is explicitly stated or missing against the
-                    selected project type—it never fabricates requirements or auto-approves scope.
+                    <span className="font-semibold text-foreground">Scope boundary:</span> Insight
+                    only extracts what is explicitly stated or missing against the selected project
+                    type—it never fabricates requirements or auto-approves scope.
                   </p>
                 </div>
               </div>
