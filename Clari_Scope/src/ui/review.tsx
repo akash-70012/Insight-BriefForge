@@ -547,7 +547,7 @@ export function Review({
       </GlassCard>
 
       {/* Status Counts */}
-      <div className="flex flex-wrap gap-2" aria-label="Requirement counts">
+      <div className="flex flex-wrap items-center gap-2" aria-label="Requirement counts">
         {statuses
           .filter((s) => state.items.some((i) => i.status === s))
           .map((status) => (
@@ -557,6 +557,26 @@ export function Review({
               count={state.items.filter((i) => i.status === status).length}
             />
           ))}
+        {(() => {
+          const rejectedCount = state.items.filter(
+            (i) => i.approvalState === "rejected" || i.status === "Explicitly Rejected",
+          ).length;
+          if (!rejectedCount) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                setSection("decisions");
+                setDecisionsSub("excluded");
+              }}
+              className="status-badge status-Explicitly-Rejected cursor-pointer hover:brightness-95 transition-all"
+              title="View all rejected / excluded items"
+            >
+              <X size={12} aria-hidden="true" />
+              <span>{rejectedCount} Rejected (view)</span>
+            </button>
+          );
+        })()}
       </div>
 
       {/* Level 1: Primary Segmented Control */}
