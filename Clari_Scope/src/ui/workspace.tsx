@@ -624,7 +624,7 @@ export function Workspace({
                 {/* Top bar with + New request when data exists */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="eyebrow">Step 01 / Paste</div>
-                  {hasExistingData && (
+                  {!portalRequest && hasExistingData && (
                     <OutlineButton size="sm" onClick={handleNewRequestClick}>
                       <Plus size={13} /> New request
                     </OutlineButton>
@@ -759,19 +759,21 @@ export function Workspace({
                 </GlassCard>
 
                 {/* Try an example: 6 clickable sample chips */}
-                <div className="space-y-2.5" aria-label="Sample client requests">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <Sparkles size={13} className="text-indigo-500" />
-                    <span>Try an example</span>
+                {!portalRequest && (
+                  <div className="space-y-2.5" aria-label="Sample client requests">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                      <Sparkles size={13} className="text-indigo-500" />
+                      <span>Try an example</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {SAMPLES.map((sample) => (
+                        <Chip key={sample.id} onClick={() => loadSample(sample)}>
+                          {sample.label}
+                        </Chip>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {SAMPLES.map((sample) => (
-                      <Chip key={sample.id} onClick={() => loadSample(sample)}>
-                        {sample.label}
-                      </Chip>
-                    ))}
-                  </div>
-                </div>
+                )}
 
                 {/* Scope boundary info strip */}
                 <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground">
