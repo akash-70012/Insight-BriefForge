@@ -1,6 +1,6 @@
 import type { BlockLevel, Item, ProjectType } from "@/types";
 import { candidateMeanings } from "./ambiguity";
-import { questionFor } from "./questions";
+import { questions } from "./questions";
 
 export interface ItemExplanation {
   why: string;
@@ -20,7 +20,7 @@ function impactLabel(level: BlockLevel): "Blocks Quote" | "Blocks Design-Dev" | 
 }
 
 export function explainItem(item: Item, template: ProjectType): ItemExplanation {
-  const q = questionFor(item, template);
+  const q = questions([item], template)[0];
   const impact = q
     ? {
         level: q.blockLevel,

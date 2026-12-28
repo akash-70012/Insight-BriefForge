@@ -11,11 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ClientRouteImport } from './routes/client'
 import { Route as DebugRouteImport } from './routes/debug'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as SelfcheckRouteImport } from './routes/selfcheck'
+import { Route as TryRouteImport } from './routes/try'
+import { Route as AdminInboxRouteImport } from './routes/admin_.inbox'
 import { Route as AppProjectsRouteImport } from './routes/app_.projects'
+import { Route as AdminRequestIdRouteImport } from './routes/admin_.request.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,9 +32,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientRoute = ClientRouteImport.update({
+  id: '/client',
+  path: '/client',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DebugRoute = DebugRouteImport.update({
@@ -47,66 +62,128 @@ const SelfcheckRoute = SelfcheckRouteImport.update({
   path: '/selfcheck',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TryRoute = TryRouteImport.update({
+  id: '/try',
+  path: '/try',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/admin_/inbox',
+  path: '/admin/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppProjectsRoute = AppProjectsRouteImport.update({
   id: '/app_/projects',
   path: '/app/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRequestIdRoute = AdminRequestIdRouteImport.update({
+  id: '/admin_/request/$id',
+  path: '/admin/request/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/client': typeof ClientRoute
   '/debug': typeof DebugRoute
   '/qa': typeof QaRoute
   '/selfcheck': typeof SelfcheckRoute
+  '/try': typeof TryRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/app/projects': typeof AppProjectsRoute
+  '/admin/request/$id': typeof AdminRequestIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/client': typeof ClientRoute
   '/debug': typeof DebugRoute
   '/qa': typeof QaRoute
   '/selfcheck': typeof SelfcheckRoute
+  '/try': typeof TryRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/app/projects': typeof AppProjectsRoute
+  '/admin/request/$id': typeof AdminRequestIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/client': typeof ClientRoute
   '/debug': typeof DebugRoute
   '/qa': typeof QaRoute
   '/selfcheck': typeof SelfcheckRoute
+  '/try': typeof TryRoute
+  '/admin_/inbox': typeof AdminInboxRoute
   '/app_/projects': typeof AppProjectsRoute
+  '/admin_/request/$id': typeof AdminRequestIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/app' | '/debug' | '/qa' | '/selfcheck' | '/app/projects'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/app'
+    | '/client'
+    | '/debug'
+    | '/qa'
+    | '/selfcheck'
+    | '/try'
+    | '/admin/inbox'
+    | '/app/projects'
+    | '/admin/request/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/about' | '/app' | '/debug' | '/qa' | '/selfcheck' | '/app/projects'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/app'
+    | '/client'
+    | '/debug'
+    | '/qa'
+    | '/selfcheck'
+    | '/try'
+    | '/admin/inbox'
+    | '/app/projects'
+    | '/admin/request/$id'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/app'
+    | '/client'
     | '/debug'
     | '/qa'
     | '/selfcheck'
+    | '/try'
+    | '/admin_/inbox'
     | '/app_/projects'
+    | '/admin_/request/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   AppRoute: typeof AppRoute
+  ClientRoute: typeof ClientRoute
   DebugRoute: typeof DebugRoute
   QaRoute: typeof QaRoute
   SelfcheckRoute: typeof SelfcheckRoute
+  TryRoute: typeof TryRoute
+  AdminInboxRoute: typeof AdminInboxRoute
   AppProjectsRoute: typeof AppProjectsRoute
+  AdminRequestIdRoute: typeof AdminRequestIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -125,11 +202,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app': {
       id: '/app'
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/client': {
+      id: '/client'
+      path: '/client'
+      fullPath: '/client'
+      preLoaderRoute: typeof ClientRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/debug': {
@@ -153,11 +244,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SelfcheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/try': {
+      id: '/try'
+      path: '/try'
+      fullPath: '/try'
+      preLoaderRoute: typeof TryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/inbox': {
+      id: '/admin_/inbox'
+      path: '/admin/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app_/projects': {
       id: '/app_/projects'
       path: '/app/projects'
       fullPath: '/app/projects'
       preLoaderRoute: typeof AppProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/request/$id': {
+      id: '/admin_/request/$id'
+      path: '/admin/request/$id'
+      fullPath: '/admin/request/$id'
+      preLoaderRoute: typeof AdminRequestIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -166,11 +278,16 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   AppRoute: AppRoute,
+  ClientRoute: ClientRoute,
   DebugRoute: DebugRoute,
   QaRoute: QaRoute,
   SelfcheckRoute: SelfcheckRoute,
+  TryRoute: TryRoute,
+  AdminInboxRoute: AdminInboxRoute,
   AppProjectsRoute: AppProjectsRoute,
+  AdminRequestIdRoute: AdminRequestIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

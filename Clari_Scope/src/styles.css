@@ -5,7 +5,7 @@
 
 @theme inline {
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Plus Jakarta Sans Variable", Georgia, serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

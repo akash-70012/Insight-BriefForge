@@ -19,6 +19,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.secrets/
+supabase/.temp
 
 # Wrangler / Cloudflare
 .wrangler/
