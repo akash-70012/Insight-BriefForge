@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Search, Trash2, FolderOpen, Loader2 } from "lucide-react";
+import { ArrowLeft, LogOut, Search, Trash2, FolderOpen, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
 import { supabase } from "@/lib/supabase";
@@ -151,6 +151,25 @@ function AdminInboxPage() {
             <BrandLogo size="sm" />
           </Link>
           <div className="flex items-center gap-2">
+            <OutlineButton asChild size="sm">
+              <Link to="/">
+                <ArrowLeft size={13} />
+                Back to home
+              </Link>
+            </OutlineButton>
+            <OutlineButton
+              size="sm"
+              onClick={() => {
+                setLoading(true);
+                void listPortalRequests()
+                  .then((data) => setRows(data as RequestRow[]))
+                  .finally(() => setLoading(false));
+              }}
+              aria-label="Refresh requests"
+            >
+              <RefreshCw size={13} />
+              <span className="hidden sm:inline">Refresh</span>
+            </OutlineButton>
             <ThemeToggle className="h-8 w-8" />
             <OutlineButton
               size="sm"

@@ -10,7 +10,23 @@ import {
   CheckCircle2,
   TriangleAlert,
   Sparkles,
+  ClipboardPaste,
+  ScanSearch,
+  Eye,
+  MessageCircleQuestion,
+  GitMerge,
+  FileDown,
+  Layers,
+  UserCheck,
+  History,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   BrandLogo,
   FloatingBadge,
@@ -33,6 +49,7 @@ export function Landing() {
     }
   });
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [infoModal, setInfoModal] = useState<"how" | "features" | null>(null);
 
   useEffect(() => {
     if (!showOpening) return;
@@ -123,12 +140,20 @@ export function Landing() {
             className="hidden md:flex items-center gap-6 text-xs font-medium text-muted-foreground"
             aria-label="Landing navigation"
           >
-            <Link to="/about" className="hover:text-foreground transition-colors">
+            <button
+              type="button"
+              onClick={() => setInfoModal("how")}
+              className="hover:text-foreground transition-colors cursor-pointer"
+            >
               How it works
-            </Link>
-            <Link to="/about" className="hover:text-foreground transition-colors">
+            </button>
+            <button
+              type="button"
+              onClick={() => setInfoModal("features")}
+              className="hover:text-foreground transition-colors cursor-pointer"
+            >
               Features
-            </Link>
+            </button>
             <Link to="/about" className="hover:text-foreground transition-colors">
               About
             </Link>
@@ -349,6 +374,103 @@ export function Landing() {
           </div>
         </div>
       </main>
+
+      {/* Animated How It Works / Features Modal */}
+      <Dialog open={infoModal !== null} onOpenChange={(open) => !open && setInfoModal(null)}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {infoModal === "how" ? "How Insight · BriefForge works" : "Key Features"}
+            </DialogTitle>
+            <DialogDescription>
+              {infoModal === "how"
+                ? "Six deterministic steps from raw client message to a quote-ready brief."
+                : "Built for evidence-first requirement intake—zero AI guessing."}
+            </DialogDescription>
+          </DialogHeader>
+          {infoModal === "how" ? (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="grid sm:grid-cols-2 gap-3 pt-2"
+            >
+              {[
+                { n: "01", t: "Paste", d: "Drop in a client email or request.", icon: ClipboardPaste },
+                { n: "02", t: "Check", d: "Deterministic rules isolate facts & gaps.", icon: ScanSearch },
+                { n: "03", t: "Review", d: "Inspect verbatim quotes & approve scope.", icon: Eye },
+                { n: "04", t: "Ask", d: "Send impact-ranked client questions.", icon: MessageCircleQuestion },
+                { n: "05", t: "Merge", d: "Reconcile replies & resolve conflicts.", icon: GitMerge },
+                { n: "06", t: "Export", d: "Download quote-verified brief & JSON.", icon: FileDown },
+              ].map((s) => {
+                const Icon = s.icon;
+                return (
+                  <div
+                    key={s.n}
+                    className="p-3.5 rounded-xl border border-border bg-muted/40 flex items-start gap-3"
+                  >
+                    <span className="btn-gradient w-8 h-8 rounded-lg grid place-items-center text-white shrink-0">
+                      <Icon size={15} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-bold text-foreground">
+                        {s.n}. {s.t}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">{s.d}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="grid sm:grid-cols-2 gap-3 pt-2"
+            >
+              {[
+                {
+                  t: "Evidence Lens",
+                  d: "Every requirement links to its verbatim client quote and exact character offsets.",
+                  icon: ScanSearch,
+                },
+                {
+                  t: "6-State Model",
+                  d: "Separates Confirmed facts from Unclear, Missing, Conditional, Rejected, and Conflicts.",
+                  icon: Layers,
+                },
+                {
+                  t: "Human Approval Gate",
+                  d: "Nothing enters active scope automatically—you approve or reject every item.",
+                  icon: UserCheck,
+                },
+                {
+                  t: "Living Timeline",
+                  d: "Every edit, resolution, and approval is recorded chronologically.",
+                  icon: History,
+                },
+              ].map((f) => {
+                const Icon = f.icon;
+                return (
+                  <div
+                    key={f.t}
+                    className="p-3.5 rounded-xl border border-border bg-muted/40 flex items-start gap-3"
+                  >
+                    <span className="btn-gradient w-8 h-8 rounded-lg grid place-items-center text-white shrink-0">
+                      <Icon size={15} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-bold text-foreground">{f.t}</div>
+                      <p className="text-xs text-muted-foreground mt-0.5">{f.d}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

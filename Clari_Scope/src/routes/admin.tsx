@@ -54,9 +54,9 @@ function AdminLoginPage() {
           </Link>
           <div className="flex items-center gap-2">
             <OutlineButton asChild size="sm">
-              <Link to="/try">
+              <Link to="/">
                 <ArrowLeft size={14} />
-                Offline sandbox
+                Back to home
               </Link>
             </OutlineButton>
             <ThemeToggle className="h-8 w-8" />

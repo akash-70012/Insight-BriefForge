@@ -11,10 +11,12 @@ import {
   Send,
   Loader2,
   LockKeyhole,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
 import { submitPortalRequest } from "@/lib/portal-store";
+import { GOLDEN_SAMPLE } from "@/engine/debug-cases";
 import { projectTypes, type ProjectType } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,48 @@ const TYPE_ICONS: Record<ProjectType, typeof Globe> = {
   "Mobile App": Smartphone,
   "UI/UX": Palette,
 };
+
+const CLIENT_SAMPLES: {
+  id: string;
+  label: string;
+  name: string;
+  email: string;
+  projectType: ProjectType;
+  text: string;
+}[] = [
+  {
+    id: "golden",
+    label: "Golden Brief",
+    name: "Aarav Sharma",
+    email: "aarav@studio.example",
+    projectType: "Website",
+    text: GOLDEN_SAMPLE,
+  },
+  {
+    id: "ecommerce",
+    label: "E-commerce Store",
+    name: "Priya Nair",
+    email: "priya@craftstore.example",
+    projectType: "E-commerce",
+    text: "We need an online store for 40 products, by 15 March, budget ₹50,000. I'll send the photos.",
+  },
+  {
+    id: "mobile",
+    label: "Mobile App MVP",
+    name: "Rohan Verma",
+    email: "rohan@fitapp.example",
+    projectType: "Mobile App",
+    text: "We need an iOS and Android booking app with push notifications and user login. No social feed. Budget around $12,000, launch in 8 weeks.",
+  },
+  {
+    id: "uiux",
+    label: "UI/UX Redesign",
+    name: "Maya Patel",
+    email: "maya@saas.example",
+    projectType: "UI/UX",
+    text: "Looking for a modern Figma redesign of our SaaS dashboard, maybe 10 screens, dark mode if possible. Brand guidelines will be shared.",
+  },
+];
 
 function ClientPortalPage() {
   const [name, setName] = useState("");
@@ -80,7 +124,7 @@ function ClientPortalPage() {
         projectType,
       });
       setRefCode(ref);
-      toast.success("Request submitted!");
+      toast.success("Request sent to the admin team. You will be contacted soon.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error while submitting request.");
     } finally {
@@ -97,10 +141,13 @@ function ClientPortalPage() {
           </Link>
           <div className="flex items-center gap-2">
             <OutlineButton asChild size="sm">
-              <Link to="/try">
+              <Link to="/">
                 <ArrowLeft size={14} />
-                Offline sandbox
+                Back to home
               </Link>
+            </OutlineButton>
+            <OutlineButton asChild size="sm" className="hidden sm:inline-flex">
+              <Link to="/try">Offline sandbox</Link>
             </OutlineButton>
             <ThemeToggle className="h-8 w-8" />
           </div>
@@ -111,9 +158,10 @@ function ClientPortalPage() {
         {refCode ? (
           <GlassCard className="max-w-xl mx-auto p-8 text-center space-y-5">
             <CheckCircle2 size={40} className="mx-auto text-emerald-500" />
-            <h1 className="page-title">Request received</h1>
+            <h1 className="page-title">Request sent to admin</h1>
             <p className="text-sm text-muted-foreground">
-              Save your reference code. No account or password is required.
+              Your project request has been delivered to the admin team. You will be contacted soon.
+              Save your reference code below—no account or password is required.
             </p>
             <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border border-border bg-muted/60 font-mono text-base font-bold">
               <span>{refCode}</span>
@@ -150,6 +198,25 @@ function ClientPortalPage() {
                 <p className="text-xs text-muted-foreground mt-2">
                   Demo only: please don&apos;t enter sensitive details.
                 </p>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1 mr-1">
+                    <Sparkles size={12} className="text-indigo-500" /> Try a sample:
+                  </span>
+                  {CLIENT_SAMPLES.map((s) => (
+                    <Chip
+                      key={s.id}
+                      onClick={() => {
+                        setName(s.name);
+                        setEmail(s.email);
+                        setProjectType(s.projectType);
+                        setRequestText(s.text);
+                        setError(null);
+                      }}
+                    >
+                      {s.label}
+                    </Chip>
+                  ))}
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
