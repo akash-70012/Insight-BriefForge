@@ -247,7 +247,7 @@
 .workspace {
   max-width: 1200px;
   margin: auto;
-  padding: 20px 24px 36px;
+  padding: 14px 24px 24px;
 }
 
 .page-title {
@@ -293,12 +293,12 @@
 .source-input {
   display: block;
   width: 100%;
-  min-height: 155px;
+  min-height: 105px;
   resize: vertical;
   background: transparent;
   border: 0;
-  padding: 16px 20px;
-  line-height: 1.65;
+  padding: 14px 18px;
+  line-height: 1.6;
   outline: none;
   font-size: 14px;
   color: var(--foreground);

@@ -6,6 +6,7 @@ import { FULL_NAME } from "@/config/brand";
 import { supabase } from "@/lib/supabase";
 import {
   deletePortalRequest,
+  getLocalPortalRequestsSync,
   isPortalAdminSignedIn,
   listPortalRequests,
   signOutPortalAdmin,
@@ -58,8 +59,8 @@ const STATUS_FILTERS = ["all", "new", "analyzing", "reviewed", "closed"] as cons
 function AdminInboxPage() {
   const navigate = useNavigate();
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [rows, setRows] = useState<RequestRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<RequestRow[]>(() => getLocalPortalRequestsSync() as RequestRow[]);
+  const [loading, setLoading] = useState(() => getLocalPortalRequestsSync().length === 0);
   const [filter, setFilter] = useState<(typeof STATUS_FILTERS)[number]>("all");
   const [query, setQuery] = useState("");
 

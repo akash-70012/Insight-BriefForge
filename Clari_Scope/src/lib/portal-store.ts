@@ -143,6 +143,11 @@ export async function signOutPortalAdmin(): Promise<void> {
   }
 }
 
+export function getLocalPortalRequestsSync(): PortalRequest[] {
+  if (supabase) return [];
+  return loadLocalRequests();
+}
+
 export async function listPortalRequests(): Promise<PortalRequest[]> {
   if (supabase) {
     const { data, error } = await supabase
