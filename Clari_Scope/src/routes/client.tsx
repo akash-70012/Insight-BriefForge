@@ -12,6 +12,7 @@ import {
   Loader2,
   LockKeyhole,
   Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
@@ -146,6 +147,12 @@ function ClientPortalPage() {
                 Back to home
               </Link>
             </OutlineButton>
+            <OutlineButton asChild size="sm" className="border-indigo-500/40 font-semibold">
+              <Link to="/admin">
+                <ShieldCheck size={14} className="text-indigo-500" />
+                Admin Portal
+              </Link>
+            </OutlineButton>
             <OutlineButton asChild size="sm" className="hidden sm:inline-flex">
               <Link to="/try">Offline sandbox</Link>
             </OutlineButton>
@@ -177,7 +184,7 @@ function ClientPortalPage() {
                 <Copy size={14} />
               </Button>
             </div>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <OutlineButton
                 onClick={() => {
                   setRefCode(null);
@@ -187,6 +194,12 @@ function ClientPortalPage() {
               >
                 Submit another request
               </OutlineButton>
+              <GradientButton asChild>
+                <Link to="/admin">
+                  <ShieldCheck size={15} />
+                  Open Admin Portal
+                </Link>
+              </GradientButton>
             </div>
           </GlassCard>
         ) : (

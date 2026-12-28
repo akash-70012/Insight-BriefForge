@@ -159,18 +159,18 @@ export function Landing() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <OutlineButton asChild size="sm">
+          <div className="flex items-center gap-2.5">
+            <OutlineButton asChild size="md" className="border-indigo-500/40 font-semibold">
               <Link to="/admin">
-                <ShieldCheck size={14} className="text-indigo-500" />
-                <span>Admin login</span>
+                <ShieldCheck size={15} className="text-indigo-500" />
+                <span>Admin Portal</span>
               </Link>
             </OutlineButton>
-            <ThemeToggle className="h-8 w-8" />
-            <GradientButton asChild size="sm">
+            <ThemeToggle className="h-9 w-9" />
+            <GradientButton asChild size="md">
               <Link to="/client">
                 Get started
-                <ArrowRight size={14} />
+                <ArrowRight size={15} />
               </Link>
             </GradientButton>
           </div>
