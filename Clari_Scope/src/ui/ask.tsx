@@ -1,7 +1,7 @@
-import { Copy, MessageSquareText, TriangleAlert, Wrench, Sparkles } from "lucide-react";
+import { Copy, MessageSquareText, TriangleAlert, Wrench, Sparkles, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { GlassCard, GradientButton } from "@/components/design-system";
+import { GlassCard, GradientButton, OutlineButton } from "@/components/design-system";
 import { EmptyState } from "@/components/empty-state";
 import { useProject } from "@/store";
 import { questions, questionGroups, clientMessage } from "@/engine/questions";

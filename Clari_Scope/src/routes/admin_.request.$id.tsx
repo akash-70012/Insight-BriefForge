@@ -109,6 +109,8 @@ function AdminRequestWorkspacePage() {
               portalRequest={{
                 text: row.request_text,
                 projectType: row.project_type,
+                clientName: row.client_name,
+                clientEmail: row.client_email,
                 onAnalyze: () => {
                   void updatePortalRequestStatus(row.id, "analyzing");
                   setRow((prev) => (prev ? { ...prev, status: "analyzing" } : prev));

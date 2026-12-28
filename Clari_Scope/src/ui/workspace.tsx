@@ -129,6 +129,8 @@ export function Workspace({
     | {
         text: string;
         projectType: ProjectType;
+        clientName?: string;
+        clientEmail?: string;
         onAnalyze?: () => void;
       }
     | undefined;
@@ -820,7 +822,10 @@ export function Workspace({
             ) : current === 2 ? (
               <Review onAsk={() => setStep(3)} onNewRequest={handleNewRequestClick} />
             ) : current === 3 ? (
-              <Ask />
+              <Ask
+                clientName={portalRequest?.clientName}
+                clientEmail={portalRequest?.clientEmail}
+              />
             ) : current === 4 ? (
               <GlassCard className="py-16 px-6 text-center max-w-2xl mx-auto">
                 <div className="flex justify-center text-indigo-500 mb-5">
