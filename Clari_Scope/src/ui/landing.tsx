@@ -1,4 +1,6 @@
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   Play,
@@ -30,6 +32,7 @@ import {
   SectionHeading,
 } from "@/components/design-system";
 import { ThemeToggle } from "@/lib/theme";
+import { Logo } from "@/components/logo";
 import { statuses, type Status } from "@/types";
 import { StatusBadge } from "./status";
 
@@ -124,6 +127,48 @@ const SIX_STATE_MEANINGS: Record<Status, string> = {
 };
 
 export function Landing() {
+  const [showOpening, setShowOpening] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    try {
+      return !window.sessionStorage.getItem("insight.opening.seen");
+    } catch {
+      return false;
+    }
+  });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  useEffect(() => {
+    if (!showOpening) return;
+    const dismiss = () => {
+      try {
+        window.sessionStorage.setItem("insight.opening.seen", "1");
+      } catch {
+        // ignore
+      }
+      setShowOpening(false);
+    };
+    const timer = setTimeout(dismiss, 1200);
+    window.addEventListener("keydown", dismiss, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", dismiss);
+    };
+  }, [showOpening]);
+
+  const handlePreviewMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: Number((-y * 6).toFixed(2)), ry: Number((x * 6).toFixed(2)) });
+  };
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -135,6 +180,48 @@ export function Landing() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Opening Curtain Effect (once per session, skippable) */}
+      <AnimatePresence>
+        {showOpening && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center cursor-pointer"
+            onClick={() => {
+              try {
+                window.sessionStorage.setItem("insight.opening.seen", "1");
+              } catch {
+                // ignore
+              }
+              setShowOpening(false);
+            }}
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            aria-hidden="true"
+          >
+            <motion.div
+              className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-br from-[#0B1030] via-[#1B1F6B] to-[#8B5CF6]"
+              initial={{ x: 0 }}
+              animate={{ x: "-100%" }}
+              transition={{ delay: 0.55, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.div
+              className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-bl from-[#0B1030] via-[#1B1F6B] to-[#22D3EE]"
+              initial={{ x: 0 }}
+              animate={{ x: "100%" }}
+              transition={{ delay: 0.55, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.div
+              className="relative z-10 rounded-2xl bg-white/95 px-6 py-4 shadow-2xl"
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 1.05, opacity: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Logo size="lg" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Sticky Glass Navbar */}
       <header className="glass-header sticky top-0 z-40">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -168,10 +255,16 @@ export function Landing() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <Link
+              to="/admin"
+              className="hidden sm:inline-flex items-center justify-center h-8 px-3 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              Admin login
+            </Link>
             <ThemeToggle />
             <GradientButton asChild size="sm">
-              <Link to="/app" search={{ focus: true }}>
+              <Link to="/try" search={{ focus: true }}>
                 Get started
                 <ArrowRight size={14} />
               </Link>
@@ -200,7 +293,25 @@ export function Landing() {
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground max-w-3xl mx-auto leading-[1.1]">
-              Every requirement has <GradientText>evidence.</GradientText>
+              {["Every", "requirement", "has"].map((word, idx) => (
+                <motion.span
+                  key={word}
+                  className="inline-block mr-[0.25em]"
+                  initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: idx * 0.06, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {word}
+                </motion.span>
+              ))}
+              <motion.span
+                className="inline-block"
+                initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ delay: 0.18, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <GradientText>evidence.</GradientText>
+              </motion.span>
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
@@ -257,8 +368,13 @@ export function Landing() {
               </span>
             </div>
 
-            {/* Product Preview + Floating Proof Badges */}
-            <div className="relative mt-14 max-w-5xl mx-auto">
+            {/* Product Preview + Floating Proof Badges (3D perspective tilt) */}
+            <div
+              className="relative mt-14 max-w-5xl mx-auto"
+              style={{ perspective: "1200px" }}
+              onMouseMove={handlePreviewMove}
+              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+            >
               {/* Floating Badges (desktop) */}
               <div className="hidden lg:block absolute -top-5 -left-4 z-10">
                 <FloatingBadge>
@@ -303,8 +419,12 @@ export function Landing() {
 
               {/* Browser-frame Mockup */}
               <GlassCard
-                className="overflow-hidden text-left border border-indigo-500/20"
-                style={{ boxShadow: "var(--shadow-lg)" }}
+                className="overflow-hidden text-left border border-indigo-500/20 transition-transform duration-200 ease-out"
+                style={{
+                  boxShadow: "var(--shadow-lg)",
+                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                  transformStyle: "preserve-3d",
+                }}
               >
                 {/* Browser Chrome */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/60">

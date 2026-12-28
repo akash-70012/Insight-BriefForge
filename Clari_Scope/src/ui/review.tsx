@@ -18,6 +18,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Chip, GlassCard, GradientButton, OutlineButton } from "@/components/design-system";
 import { EmptyState } from "@/components/empty-state";
 import { useProject } from "@/store";
@@ -71,6 +79,8 @@ export function Review({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState("");
   const [editValue, setEditValue] = useState("");
+  const [supplyItem, setSupplyItem] = useState<Item | null>(null);
+  const [supplyValue, setSupplyValue] = useState("");
 
   const report = readiness(state.items, state.projectType);
   const source = getSourceText(state, 1);
@@ -322,60 +332,107 @@ export function Review({
                     <Button
                       size="sm"
                       variant={item.approvalState === "approved" ? "default" : "ghost"}
-                      className="h-7 text-[11px] px-2.5 rounded-lg"
-                      disabled={isMissingUnfilled}
+                      className={`h-8 text-xs px-3 rounded-xl font-medium ${
+                        item.approvalState === "approved"
+                          ? "btn-gradient text-white shadow-xs"
+                          : "border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                      }`}
                       title={
                         isMissingUnfilled
-                          ? "Enter a concrete value via Edit before approving"
+                          ? "Missing items need a value before approval — click to supply value"
                           : "Approve for active scope"
                       }
                       onClick={() => {
+                        if (isMissingUnfilled) {
+                          setSupplyItem(item);
+                          setSupplyValue("");
+                          return;
+                        }
+                        const prev = item.approvalState;
                         approve(item.id);
-                        toast.success(`Approved "${item.label}".`);
+                        toast.success(`Approved "${item.label}".`, {
+                          duration: 6000,
+                          action: {
+                            label: "Undo",
+                            onClick: () => {
+                              if (prev === "rejected") reject(item.id, "Undo approve");
+                              else if (prev === "needs_clarification")
+                                clarify(item.id, "Undo approve");
+                              else pending(item.id, "Undo approve");
+                            },
+                          },
+                        });
                       }}
                     >
-                      <Check size={12} /> Approve
+                      <Check size={13} /> Approve
                     </Button>
                     <Button
                       size="sm"
                       variant={item.approvalState === "rejected" ? "destructive" : "ghost"}
-                      className="h-7 text-[11px] px-2.5 rounded-lg"
+                      className={`h-8 text-xs px-3 rounded-xl font-medium ${
+                        item.approvalState === "rejected"
+                          ? ""
+                          : "border border-rose-500/30 text-rose-700 dark:text-rose-300 hover:bg-rose-500/10"
+                      }`}
                       onClick={() => {
+                        const prev = item.approvalState;
                         reject(item.id);
-                        toast.success(`Moved "${item.label}" to Explicit Exclusions.`);
+                        toast.success(`Moved "${item.label}" to Explicit Exclusions.`, {
+                          duration: 6000,
+                          action: {
+                            label: "Undo",
+                            onClick: () => {
+                              if (prev === "approved") approve(item.id, "Undo reject");
+                              else if (prev === "needs_clarification")
+                                clarify(item.id, "Undo reject");
+                              else pending(item.id, "Undo reject");
+                            },
+                          },
+                        });
                       }}
                     >
-                      <X size={12} /> Reject
+                      <X size={13} /> Reject
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-7 text-[11px] px-2.5 rounded-lg"
+                      className="h-8 text-xs px-3 rounded-xl border border-border hover:bg-muted/70"
                       onClick={() => startEdit(item)}
                     >
-                      <Pencil size={12} /> Edit
+                      <Pencil size={13} /> Edit
                     </Button>
                     <Button
                       size="sm"
                       variant={item.approvalState === "needs_clarification" ? "secondary" : "ghost"}
-                      className="h-7 text-[11px] px-2.5 rounded-lg"
+                      className="h-8 text-xs px-3 rounded-xl border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
                       onClick={() => {
+                        const prev = item.approvalState;
                         clarify(item.id);
-                        toast.success(`Marked "${item.label}" for clarification.`);
+                        toast.success(`Marked "${item.label}" for clarification.`, {
+                          duration: 6000,
+                          action: {
+                            label: "Undo",
+                            onClick: () => {
+                              if (prev === "approved") approve(item.id, "Undo clarify");
+                              else if (prev === "rejected") reject(item.id, "Undo clarify");
+                              else pending(item.id, "Undo clarify");
+                            },
+                          },
+                        });
                       }}
                     >
-                      <MessageCircleQuestion size={12} /> Clarify
+                      <MessageCircleQuestion size={13} /> Clarify
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-7 text-[11px] px-2.5 rounded-lg"
+                      className="h-8 text-xs px-3 rounded-xl border border-border text-muted-foreground hover:text-foreground"
                       onClick={() => {
                         pending(item.id);
                         toast.success(`Marked "${item.label}" pending.`);
                       }}
                     >
-                      <Clock size={12} /> Pending
+                      <Clock size={13} /> Pending
                     </Button>
                   </div>
                 )}
@@ -634,6 +691,59 @@ export function Review({
       {section === "history" && historySub === "brief" && (
         <LivingBrief onJumpToEvidence={jumpToCard} />
       )}
+
+      {/* Supply Value Dialog for Missing Items */}
+      <Dialog
+        open={Boolean(supplyItem)}
+        onOpenChange={(open) => {
+          if (!open) setSupplyItem(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Supply the value for “{supplyItem?.label}”</DialogTitle>
+            <DialogDescription>
+              Missing items need a value before approval. Your manual entry will be logged in the
+              decision timeline (quote stays null).
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!supplyItem || !supplyValue.trim()) {
+                toast.error("Please enter a concrete value.");
+                return;
+              }
+              edit(
+                supplyItem.id,
+                supplyItem.label,
+                supplyValue.trim(),
+                "Supplied value before approval",
+              );
+              approve(supplyItem.id, "Approved after supplying value");
+              toast.success(`Approved "${supplyItem.label}" with value "${supplyValue.trim()}".`);
+              setSupplyItem(null);
+            }}
+            className="space-y-4"
+          >
+            <Input
+              value={supplyValue}
+              onChange={(e) => setSupplyValue(e.target.value)}
+              placeholder="Enter concrete value (e.g. $5,000, 15 March, 5 pages)…"
+              autoFocus
+              required
+            />
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setSupplyItem(null)}>
+                Cancel
+              </Button>
+              <GradientButton type="submit" disabled={!supplyValue.trim()} size="md">
+                Save &amp; Approve
+              </GradientButton>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
