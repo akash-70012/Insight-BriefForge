@@ -106,6 +106,7 @@ function AdminRequestWorkspacePage() {
           </div>
           <ProjectProvider>
             <Workspace
+              key={row.id}
               portalRequest={{
                 text: row.request_text,
                 projectType: row.project_type,
