@@ -111,11 +111,19 @@ function AdminInboxPage() {
 
     const interval = setInterval(() => {
       void loadRows();
-    }, 15000);
+    }, 5000);
+
+    const onSync = () => {
+      void loadRows();
+    };
+    window.addEventListener("storage", onSync);
+    window.addEventListener("focus", onSync);
 
     return () => {
       mounted = false;
       clearInterval(interval);
+      window.removeEventListener("storage", onSync);
+      window.removeEventListener("focus", onSync);
       void client.removeChannel(channel);
     };
   }, [navigate]);
