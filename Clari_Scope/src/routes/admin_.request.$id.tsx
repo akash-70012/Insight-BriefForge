@@ -3,13 +3,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
-import { supabase } from "@/lib/supabase";
+import {
+  getPortalRequest,
+  isPortalAdminSignedIn,
+  updatePortalRequestStatus,
+  type PortalRequest,
+} from "@/lib/portal-store";
 import { ProjectProvider } from "@/store";
 import { Workspace } from "@/ui/workspace";
 import { BrandLogo, GlassCard, GradientButton, OutlineButton } from "@/components/design-system";
 import { ThemeToggle } from "@/lib/theme";
 import { EmptyState } from "@/components/empty-state";
-import type { ProjectType } from "@/types";
 
 export const Route = createFileRoute("/admin_/request/$id")({
   head: () => ({
@@ -18,71 +22,37 @@ export const Route = createFileRoute("/admin_/request/$id")({
   component: AdminRequestWorkspacePage,
 });
 
-interface RequestDetail {
-  id: string;
-  ref: string;
-  client_name: string;
-  client_email: string;
-  client_phone: string | null;
-  request_text: string;
-  project_type: ProjectType;
-  status: string;
-  created_at: string;
-}
-
 function AdminRequestWorkspacePage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [row, setRow] = useState<RequestDetail | null>(null);
+  const [row, setRow] = useState<PortalRequest | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-    const client = supabase;
     let mounted = true;
-    void client.auth.getSession().then(async ({ data }) => {
+    void isPortalAdminSignedIn().then(async (signedIn) => {
       if (!mounted) return;
-      if (!data.session?.user) {
+      if (!signedIn) {
         void navigate({ to: "/admin" });
         return;
       }
-      const { data: reqData, error } = await client
-        .from("requests")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
-      if (!mounted) return;
-      if (error || !reqData) {
-        toast.error(error?.message ?? "Request not found.");
-        setLoading(false);
-        return;
+      try {
+        const reqData = await getPortalRequest(id);
+        if (!mounted) return;
+        if (!reqData) {
+          toast.error("Request not found.");
+        }
+        setRow(reqData);
+      } catch (err) {
+        if (mounted) toast.error(err instanceof Error ? err.message : "Failed to load request.");
+      } finally {
+        if (mounted) setLoading(false);
       }
-      setRow(reqData as RequestDetail);
-      setLoading(false);
     });
     return () => {
       mounted = false;
     };
   }, [id, navigate]);
-
-  if (!supabase) {
-    return (
-      <main className="workspace">
-        <EmptyState
-          title="Portal is not configured"
-          description="Supabase environment variables are not set."
-          action={
-            <GradientButton asChild size="md">
-              <Link to="/try">Open offline sandbox (/try)</Link>
-            </GradientButton>
-          }
-        />
-      </main>
-    );
-  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -129,15 +99,22 @@ function AdminRequestWorkspacePage() {
                 </span>
                 <span className="font-semibold text-foreground">{row.client_name}</span>
                 <span className="text-muted-foreground">{row.client_email}</span>
-                {row.client_phone && (
-                  <span className="text-muted-foreground">{row.client_phone}</span>
-                )}
+                {row.client_phone && <span className="text-muted-foreground">{row.client_phone}</span>}
               </div>
               <span className="status-badge capitalize">{row.status}</span>
             </GlassCard>
           </div>
           <ProjectProvider>
-            <Workspace />
+            <Workspace
+              portalRequest={{
+                text: row.request_text,
+                projectType: row.project_type,
+                onAnalyze: () => {
+                  void updatePortalRequestStatus(row.id, "analyzing");
+                  setRow((prev) => (prev ? { ...prev, status: "analyzing" } : prev));
+                },
+              }}
+            />
           </ProjectProvider>
         </>
       )}

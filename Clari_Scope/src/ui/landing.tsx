@@ -201,7 +201,7 @@ export function Landing() {
             {/* CTAs */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
               <GradientButton asChild size="lg">
-                <Link to="/try" search={{ focus: true }}>
+                <Link to="/client">
                   Get started
                   <ArrowRight size={16} />
                 </Link>

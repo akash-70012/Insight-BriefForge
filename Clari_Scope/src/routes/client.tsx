@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
-import { supabase } from "@/lib/supabase";
+import { submitPortalRequest } from "@/lib/portal-store";
 import { projectTypes, type ProjectType } from "@/types";
 import { Input } from "@/components/ui/input";
 import {
@@ -69,25 +69,16 @@ function ClientPortalPage() {
       return;
     }
 
-    if (!supabase) {
-      setError("Portal is not configured.");
-      return;
-    }
-
     setSubmitting(true);
     try {
-      const { data, error: rpcError } = await supabase.rpc("submit_request", {
-        p_name: name.trim(),
-        p_email: email.trim(),
-        p_phone: phone.trim() || null,
-        p_text: requestText.trim(),
-        p_type: projectType,
+      const ref = await submitPortalRequest({
+        name,
+        email,
+        phone,
+        text: requestText,
+        projectType,
       });
-      if (rpcError) {
-        setError(rpcError.message);
-        return;
-      }
-      setRefCode(String(data ?? "SUBMITTED"));
+      setRefCode(ref);
       toast.success("Request submitted!");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error while submitting request.");
@@ -116,17 +107,7 @@ function ClientPortalPage() {
       </header>
 
       <main className="workspace flex-1 w-full">
-        {!supabase ? (
-          <EmptyState
-            title="Portal is not configured"
-            description="Supabase environment variables are not set. You can use the 100% offline sandbox instead."
-            action={
-              <GradientButton asChild size="md">
-                <Link to="/try">Open offline sandbox (/try)</Link>
-              </GradientButton>
-            }
-          />
-        ) : refCode ? (
+        {refCode ? (
           <GlassCard className="max-w-xl mx-auto p-8 text-center space-y-5">
             <CheckCircle2 size={40} className="mx-auto text-emerald-500" />
             <h1 className="page-title">Request received</h1>

@@ -120,10 +120,18 @@ export function Workspace({
   autoFocusInput = false,
   startDemo = false,
   initialSampleId,
+  portalRequest,
 }: {
   autoFocusInput?: boolean;
   startDemo?: boolean;
   initialSampleId?: string | undefined;
+  portalRequest?:
+    | {
+        text: string;
+        projectType: ProjectType;
+        onAnalyze?: () => void;
+      }
+    | undefined;
 }) {
   const { state, ready, recovery, check, reset } = useProject();
   const { cloudEnabled, user } = useAuth();
@@ -152,6 +160,15 @@ export function Workspace({
   useEffect(() => {
     if (!ready || initializedRef.current) return;
     initializedRef.current = true;
+
+    if (portalRequest) {
+      reset();
+      setDraft(portalRequest.text);
+      setProjectType(portalRequest.projectType);
+      setError(null);
+      setStep(0);
+      return;
+    }
 
     if (startDemo) {
       reset();
@@ -710,8 +727,22 @@ export function Workspace({
                       <ShieldCheck size={14} className="text-indigo-500" />
                       No generative AI · deterministic rules
                     </span>
-                    <GradientButton size="lg" onClick={checked ? () => setStep(2) : run}>
-                      {checked ? "Review evidence" : "Run Check"}
+                    <GradientButton
+                      size="lg"
+                      onClick={() => {
+                        if (checked) {
+                          setStep(2);
+                        } else {
+                          portalRequest?.onAnalyze?.();
+                          run();
+                        }
+                      }}
+                    >
+                      {checked
+                        ? "Review evidence"
+                        : portalRequest
+                          ? "Analyze request"
+                          : "Run Check"}
                       <ArrowRight size={16} />
                     </GradientButton>
                   </div>

@@ -4,6 +4,13 @@ import { LogOut, Search, Trash2, FolderOpen, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FULL_NAME } from "@/config/brand";
 import { supabase } from "@/lib/supabase";
+import {
+  deletePortalRequest,
+  isPortalAdminSignedIn,
+  listPortalRequests,
+  signOutPortalAdmin,
+  type PortalRequest,
+} from "@/lib/portal-store";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -127,31 +134,14 @@ function AdminInboxPage() {
   }, [rows, filter, query]);
 
   const handleDelete = async (id: string) => {
-    if (!supabase) return;
-    const { error } = await supabase.from("requests").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      await deletePortalRequest(id);
+      setRows((prev) => prev.filter((r) => r.id !== id));
+      toast.success("Request deleted.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete request.");
     }
-    setRows((prev) => prev.filter((r) => r.id !== id));
-    toast.success("Request deleted.");
   };
-
-  if (!supabase) {
-    return (
-      <main className="workspace">
-        <EmptyState
-          title="Portal is not configured"
-          description="Supabase environment variables are not set."
-          action={
-            <GradientButton asChild size="md">
-              <Link to="/try">Open offline sandbox (/try)</Link>
-            </GradientButton>
-          }
-        />
-      </main>
-    );
-  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -165,7 +155,7 @@ function AdminInboxPage() {
             <OutlineButton
               size="sm"
               onClick={() => {
-                void supabase?.auth.signOut().then(() => navigate({ to: "/admin" }));
+                void signOutPortalAdmin().then(() => navigate({ to: "/admin" }));
               }}
             >
               <LogOut size={13} />
