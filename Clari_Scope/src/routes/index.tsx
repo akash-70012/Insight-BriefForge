@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FULL_NAME, TAGLINE } from "@/config/brand";
 import { Landing } from "@/ui/landing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ClariScope — Every Requirement Has Evidence" },
+      { title: `${FULL_NAME} — ${TAGLINE}` },
       {
         name: "description",
         content:
-          "Paste a client message. ClariScope separates what was stated from what was guessed, asks the right questions, and keeps every change on record.",
+          "Paste a client message. Insight separates what was stated from what was guessed, asks the right questions, and keeps every change on record.",
       },
-      { property: "og:title", content: "ClariScope — Every Requirement Has Evidence" },
+      { property: "og:title", content: `${FULL_NAME} — ${TAGLINE}` },
       {
         property: "og:description",
         content:

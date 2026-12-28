@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Play, Check, X, FlaskConical } from "lucide-react";
+import { FULL_NAME } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -18,7 +19,7 @@ import { questions } from "@/engine/questions";
 export const Route = createFileRoute("/debug")({
   head: () => ({
     meta: [
-      { title: "ClariScope — Engine Debug" },
+      { title: `${FULL_NAME} — Engine Debug` },
       {
         name: "description",
         content:

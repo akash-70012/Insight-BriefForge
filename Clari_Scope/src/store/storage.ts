@@ -1,5 +1,6 @@
 import { projectTypes, statuses, type ProjectState, type Item, type SourceText } from "@/types";
 import { getSourceText } from "@/engine/source";
+// Keep localStorage key "clariscope.v1" unchanged so existing saved guest data survives rebrand.
 export const STORAGE_KEY = "clariscope.v1";
 export const emptyState = (): ProjectState => ({
   projectType: "Website",

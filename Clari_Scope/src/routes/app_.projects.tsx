@@ -11,6 +11,7 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
+import { FULL_NAME } from "@/config/brand";
 import { useAuth } from "@/lib/auth";
 import {
   deleteCloudProject,
@@ -50,8 +51,8 @@ import { SignInDialogButton, UserAccountMenu } from "@/ui/cloud-controls";
 export const Route = createFileRoute("/app_/projects")({
   head: () => ({
     meta: [
-      { title: "ClariScope — My Projects" },
-      { name: "description", content: "Manage your saved ClariScope cloud projects." },
+      { title: `${FULL_NAME} — My Projects` },
+      { name: "description", content: "Manage your saved cloud projects." },
     ],
   }),
   component: MyProjectsPage,
@@ -206,7 +207,7 @@ function MyProjectsPage() {
         {!cloudEnabled ? (
           <EmptyState
             title="Cloud storage is not configured"
-            description="ClariScope is running in 100% local guest mode. Your briefs stay in your browser's localStorage."
+            description="Insight · BriefForge is running in 100% local guest mode. Your briefs stay in your browser's localStorage."
             action={
               <GradientButton asChild size="sm">
                 <Link to="/app">Return to workspace</Link>

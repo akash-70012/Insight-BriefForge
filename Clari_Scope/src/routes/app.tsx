@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FULL_NAME } from "@/config/brand";
 import { ProjectProvider } from "@/store";
 import { Workspace } from "@/ui/workspace";
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/app")({
   },
   head: () => ({
     meta: [
-      { title: "ClariScope Workspace — Evidence-First Project Brief" },
+      { title: `${FULL_NAME} — Workspace` },
       {
         name: "description",
         content:

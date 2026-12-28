@@ -804,9 +804,6 @@ export function Workspace({
         {ready && (
           <footer className="footer no-print">
             <div className="flex flex-wrap gap-4 items-center">
-              <span className="font-medium text-foreground">
-                ClariScope · Solo entry by Akash Maity
-              </span>
               <Link to="/about" className="hover:text-foreground transition-colors">
                 About
               </Link>

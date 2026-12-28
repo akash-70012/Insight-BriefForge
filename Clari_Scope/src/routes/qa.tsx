@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { FULL_NAME } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/qa")({
   head: () => ({
     meta: [
-      { title: "ClariScope — QA (Round 3)" },
-      { name: "description", content: "Reserved ClariScope Round 3 25-case QA suite page." },
-      { property: "og:title", content: "ClariScope — QA (Round 3)" },
-      { property: "og:description", content: "Reserved ClariScope Round 3 25-case QA suite page." },
+      { title: `${FULL_NAME} — QA` },
+      { name: "description", content: "Reserved 25-case QA suite page." },
+      { property: "og:title", content: `${FULL_NAME} — QA` },
+      { property: "og:description", content: "Reserved 25-case QA suite page." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

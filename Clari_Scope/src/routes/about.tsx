@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { BRAND_NAME, FULL_NAME } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 import { statuses } from "@/types";
 import { StatusBadge } from "@/ui/status";
@@ -38,10 +39,13 @@ const BUILT_VS_PLANNED = [
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "ClariScope — About" },
-      { name: "description", content: "About the ClariScope evidence-first project brief." },
-      { property: "og:title", content: "ClariScope — About" },
-      { property: "og:description", content: "About the ClariScope evidence-first project brief." },
+      { title: `${FULL_NAME} — About` },
+      { name: "description", content: `About ${FULL_NAME}, the evidence-first project brief.` },
+      { property: "og:title", content: `${FULL_NAME} — About` },
+      {
+        property: "og:description",
+        content: `About ${FULL_NAME}, the evidence-first project brief.`,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -60,13 +64,13 @@ function AboutPage() {
       </Button>
 
       <section className="space-y-3">
-        <div className="eyebrow">About ClariScope</div>
+        <div className="eyebrow">About {FULL_NAME}</div>
         <h1 className="page-title">A fact-checker for client requests, not a copywriter.</h1>
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
           Most intake tools turn messy client messages into confident-looking briefs, hiding which
-          requirements came from the client and which gaps were quietly guessed. ClariScope isolates
-          verbatim facts, flags vague wording, catches negations and conditionals, and requires
-          explicit human approval before anything enters active scope.
+          requirements came from the client and which gaps were quietly guessed. {BRAND_NAME}{" "}
+          isolates verbatim facts, flags vague wording, catches negations and conditionals, and
+          requires explicit human approval before anything enters active scope.
         </p>
       </section>
 

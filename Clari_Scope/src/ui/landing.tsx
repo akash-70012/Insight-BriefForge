@@ -582,11 +582,7 @@ export function Landing() {
 
       {/* Slim Footer */}
       <footer className="border-t border-border bg-card/40 backdrop-blur-sm">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-2 font-medium text-foreground">
-            <ScanLine size={14} className="text-indigo-500" />
-            ClariScope · Solo entry by Akash Maity
-          </span>
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
           <div className="flex items-center gap-5">
             <Link to="/about" className="hover:text-foreground transition-colors">
               About
@@ -598,6 +594,7 @@ export function Landing() {
               /debug
             </Link>
           </div>
+          <span>No generative AI: every tag traces to a named rule.</span>
         </div>
       </footer>
     </div>

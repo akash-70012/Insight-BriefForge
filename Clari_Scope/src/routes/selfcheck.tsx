@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { FULL_NAME } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/selfcheck")({
   head: () => ({
     meta: [
-      { title: "ClariScope — Self-check (Round 3)" },
-      { name: "description", content: "Reserved ClariScope Round 3 self-check page." },
-      { property: "og:title", content: "ClariScope — Self-check (Round 3)" },
-      { property: "og:description", content: "Reserved ClariScope Round 3 self-check page." },
+      { title: `${FULL_NAME} — Self-check` },
+      { name: "description", content: "Reserved self-check page." },
+      { property: "og:title", content: `${FULL_NAME} — Self-check` },
+      { property: "og:description", content: "Reserved self-check page." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

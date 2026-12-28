@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { ScanLine } from "lucide-react";
+import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
 
 export interface GradientButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

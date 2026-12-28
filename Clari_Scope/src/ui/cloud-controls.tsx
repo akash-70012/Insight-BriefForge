@@ -66,7 +66,7 @@ export function SignInDialogButton() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Sign in to ClariScope Cloud</DialogTitle>
+          <DialogTitle>Sign in to Insight · BriefForge Cloud</DialogTitle>
           <DialogDescription>
             Optional cloud storage: enter your email to receive a passwordless magic link. Guest
             mode always stays local in your browser.
