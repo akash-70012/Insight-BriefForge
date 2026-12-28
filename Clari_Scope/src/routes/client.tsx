@@ -17,6 +17,7 @@ import { FULL_NAME } from "@/config/brand";
 import { submitPortalRequest } from "@/lib/portal-store";
 import { projectTypes, type ProjectType } from "@/types";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   BrandLogo,
   Chip,

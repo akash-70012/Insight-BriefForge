@@ -143,7 +143,7 @@ export function Landing() {
             </Link>
             <ThemeToggle className="h-8 w-8" />
             <GradientButton asChild size="sm">
-              <Link to="/try" search={{ focus: true }}>
+              <Link to="/client">
                 Get started
                 <ArrowRight size={14} />
               </Link>
