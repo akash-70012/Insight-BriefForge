@@ -320,48 +320,56 @@ export function Workspace({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* + New request */}
-            <GradientButton
-              size="sm"
-              onClick={handleNewRequestClick}
-              aria-label="Start new request (Shortcut: N)"
-              className="hidden sm:inline-flex"
-            >
-              <Plus size={14} />
-              <span>New request</span>
-              <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">N</kbd>
-            </GradientButton>
+            {!portalRequest && (
+              <>
+                {/* + New request */}
+                <GradientButton
+                  size="sm"
+                  onClick={handleNewRequestClick}
+                  aria-label="Start new request (Shortcut: N)"
+                  className="hidden sm:inline-flex"
+                >
+                  <Plus size={14} />
+                  <span>New request</span>
+                  <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">
+                    N
+                  </kbd>
+                </GradientButton>
 
-            {/* Samples dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <OutlineButton size="sm" aria-label="Load sample request">
-                  <Sparkles size={13} className="text-indigo-500" />
-                  <span className="hidden md:inline">Samples</span>
-                  <ChevronDown size={13} />
+                {/* Samples dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <OutlineButton size="sm" aria-label="Load sample request">
+                      <Sparkles size={13} className="text-indigo-500" />
+                      <span className="hidden md:inline">Samples</span>
+                      <ChevronDown size={13} />
+                    </OutlineButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="text-xs">Load a sample request</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {SAMPLES.map((sample) => (
+                      <DropdownMenuItem
+                        key={sample.id}
+                        onClick={() => loadSample(sample)}
+                        className="text-xs flex items-center justify-between cursor-pointer"
+                      >
+                        <span>{sample.label}</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {sample.projectType}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Demo button */}
+                <OutlineButton size="sm" onClick={launchDemo} aria-label="Start demo mode">
+                  <Play size={13} className="text-indigo-500" />
+                  <span className="hidden md:inline">Demo</span>
                 </OutlineButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="text-xs">Load a sample request</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {SAMPLES.map((sample) => (
-                  <DropdownMenuItem
-                    key={sample.id}
-                    onClick={() => loadSample(sample)}
-                    className="text-xs flex items-center justify-between cursor-pointer"
-                  >
-                    <span>{sample.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{sample.projectType}</span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Demo button */}
-            <OutlineButton size="sm" onClick={launchDemo} aria-label="Start demo mode">
-              <Play size={13} className="text-indigo-500" />
-              <span className="hidden md:inline">Demo</span>
-            </OutlineButton>
+              </>
+            )}
 
             {/* Shield badge */}
             <Popover>
@@ -863,17 +871,19 @@ export function Workspace({
       </main>
 
       {/* Mobile Floating Action Button (+ New) */}
-      <div className="fixed bottom-5 right-5 z-40 sm:hidden no-print">
-        <GradientButton
-          size="md"
-          onClick={handleNewRequestClick}
-          aria-label="New request"
-          className="rounded-full shadow-lg px-4"
-        >
-          <Plus size={16} />
-          New
-        </GradientButton>
-      </div>
+      {!portalRequest && (
+        <div className="fixed bottom-5 right-5 z-40 sm:hidden no-print">
+          <GradientButton
+            size="md"
+            onClick={handleNewRequestClick}
+            aria-label="New request"
+            className="rounded-full shadow-lg px-4"
+          >
+            <Plus size={16} />
+            New
+          </GradientButton>
+        </div>
+      )}
     </div>
   );
 }
