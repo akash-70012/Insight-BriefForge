@@ -73,6 +73,12 @@ const PROJECT_TYPE_ICONS: Record<ProjectType, typeof Globe> = {
 
 const SAMPLES: { id: string; label: string; projectType: ProjectType; text: string }[] = [
   {
+    id: "quick-example",
+    label: "Quick example: Build a modern website quickly",
+    projectType: "Website",
+    text: "Build a modern website quickly",
+  },
+  {
     id: "golden",
     label: "Golden Brief",
     projectType: "Website",

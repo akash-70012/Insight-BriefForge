@@ -166,21 +166,5 @@ export function Chip({
 }
 
 export function BrandLogo({ size = "md" }: { size?: "sm" | "md" }) {
-  const box = size === "sm" ? "w-8 h-8 rounded-lg" : "w-9 h-9 rounded-xl";
-  const icon = size === "sm" ? 17 : 19;
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
-      <span
-        className={cn(
-          "btn-gradient inline-grid place-items-center text-white shadow-sm shrink-0",
-          box,
-        )}
-      >
-        <ScanLine size={icon} />
-      </span>
-      <span className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground">
-        Clari<span className="gradient-text">Scope</span>
-      </span>
-    </span>
-  );
+  return <Logo size={size} />;
 }

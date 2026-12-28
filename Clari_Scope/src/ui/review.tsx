@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/empty-state";
 import { useProject } from "@/store";
 import { statuses, type Item } from "@/types";
 import { readiness } from "@/engine/readiness";
+import { explainItem } from "@/engine/explain";
 import { assertSubstring } from "@/engine/extract";
 import { getSourceText } from "@/engine/source";
 import { StatusBadge, jump } from "./status";
@@ -243,6 +244,40 @@ export function Review({
                     {verified ? "Quote verified ✓" : "Evidence mismatch — demoted to Unclear"}
                   </p>
                 )}
+
+                {(() => {
+                  const exp = explainItem(item, state.projectType);
+                  return (
+                    <div className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="font-semibold text-foreground flex items-center gap-1.5">
+                          <MessageCircleQuestion size={13} className="text-indigo-500" />
+                          Comment
+                        </span>
+                        {exp.impact && <span className="status-badge">{exp.impact.label}</span>}
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed">{exp.why}</p>
+                      {exp.ask && (
+                        <div className="flex items-start justify-between gap-2 pt-1 border-t border-border/60">
+                          <span className="text-foreground/90 font-medium">{exp.ask}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[10px] shrink-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void navigator.clipboard?.writeText(exp.ask ?? "");
+                              toast.success("Copied question");
+                            }}
+                          >
+                            Copy
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {isEditing ? (
                   <div
