@@ -160,12 +160,12 @@ export function Landing() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/admin"
-              className="hidden sm:inline-flex items-center justify-center h-8 px-3 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            >
-              Admin login
-            </Link>
+            <OutlineButton asChild size="sm">
+              <Link to="/admin">
+                <ShieldCheck size={14} className="text-indigo-500" />
+                <span>Admin login</span>
+              </Link>
+            </OutlineButton>
             <ThemeToggle className="h-8 w-8" />
             <GradientButton asChild size="sm">
               <Link to="/client">
