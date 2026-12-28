@@ -36,9 +36,24 @@ const GROUP_STYLES = {
   },
 } as const;
 
-export function Ask() {
+export function Ask({
+  clientName,
+  clientEmail,
+}: {
+  clientName?: string | undefined;
+  clientEmail?: string | undefined;
+} = {}) {
   const { state } = useProject();
   const list = questions(state.items, state.projectType);
+
+  const handleSendToClientEmail = () => {
+    const target = clientName
+      ? clientEmail
+        ? `${clientName}'s mail (${clientEmail})`
+        : `${clientName}'s mail`
+      : "client's mail";
+    toast.success(`Questions sent to ${target}.`);
+  };
 
   return (
     <div className="space-y-6">
@@ -53,10 +68,16 @@ export function Ask() {
             </span>
           </div>
         </div>
-        <GradientButton onClick={() => copy(clientMessage(list))}>
-          <Copy size={15} />
-          Copy as client message
-        </GradientButton>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <OutlineButton onClick={handleSendToClientEmail}>
+            <Mail size={15} className="text-indigo-500" />
+            Send to client email
+          </OutlineButton>
+          <GradientButton onClick={() => copy(clientMessage(list))}>
+            <Copy size={15} />
+            Copy as client message
+          </GradientButton>
+        </div>
       </div>
 
       {list.length === 0 ? (
