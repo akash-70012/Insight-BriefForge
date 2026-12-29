@@ -114,16 +114,6 @@ export function BriefAndChecklist({
           <GradientButton size="sm" onClick={handleCopyMd}>
             <Copy size={13} /> Copy Markdown
           </GradientButton>
-          <OutlineButton size="sm" onClick={handleDownloadMd}>
-            <Download size={13} /> Download .md
-          </OutlineButton>
-          <OutlineButton
-            size="sm"
-            onClick={() => window.print()}
-            title="Uses your browser's print dialog to save an A4 PDF"
-          >
-            <Printer size={13} /> Export as PDF
-          </OutlineButton>
         </div>
       </div>
 

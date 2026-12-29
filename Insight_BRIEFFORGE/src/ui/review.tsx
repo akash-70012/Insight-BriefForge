@@ -497,10 +497,10 @@ export function Review({
         </GradientButton>
       </div>
 
-      {/* Phase 1: Two equal square-ish boxes (Scope Readiness + Original Request) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      {/* Phase 1: Two equal compact boxes side-by-side (Scope Readiness + Original Request) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <GlassCard
-          className={`p-5 sm:p-6 border flex flex-col justify-between lg:aspect-square lg:max-h-[440px] overflow-y-auto ${
+          className={`p-4 border flex flex-col justify-between md:h-[260px] overflow-y-auto ${
             isReady
               ? "border-emerald-500/35 bg-gradient-to-br from-emerald-500/10 via-card/80 to-cyan-500/10"
               : "border-amber-500/35 bg-gradient-to-br from-amber-500/10 via-card/80 to-rose-500/10"
@@ -586,7 +586,7 @@ export function Review({
           </div>
         </GlassCard>
 
-        <div className="lg:aspect-square lg:max-h-[440px] flex flex-col min-h-0">
+        <div className="md:h-[260px] flex flex-col min-h-0">
           <Evidence source={source} items={state.items} />
         </div>
       </div>
