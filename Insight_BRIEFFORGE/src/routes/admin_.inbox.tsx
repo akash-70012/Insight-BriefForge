@@ -71,8 +71,8 @@ function AdminInboxPage() {
     const client = supabase;
     let mounted = true;
 
-    const loadRows = async () => {
-      setLoading(true);
+    const loadRows = async (silent = false) => {
+      if (!silent) setLoading(true);
       const { data, error } = await client
         .from("requests")
         .select(
@@ -80,8 +80,13 @@ function AdminInboxPage() {
         )
         .order("created_at", { ascending: false });
       if (mounted) {
-        if (error) toast.error(error.message);
-        else setRows((data ?? []) as RequestRow[]);
+        if (error) {
+          setDbConnected(false);
+          if (!silent) toast.error(error.message);
+        } else {
+          setDbConnected(true);
+          setRows((data ?? []) as RequestRow[]);
+        }
         setLoading(false);
       }
     };
@@ -110,11 +115,11 @@ function AdminInboxPage() {
       .subscribe();
 
     const interval = setInterval(() => {
-      void loadRows();
+      void loadRows(true);
     }, 5000);
 
     const onSync = () => {
-      void loadRows();
+      void loadRows(true);
     };
     window.addEventListener("storage", onSync);
     window.addEventListener("focus", onSync);
