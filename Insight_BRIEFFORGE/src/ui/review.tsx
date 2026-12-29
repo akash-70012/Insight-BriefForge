@@ -13,7 +13,17 @@ import {
   ScanSearch,
   Scale,
   History as HistoryIcon,
+  ClipboardCheck,
+  ChevronDown,
+  ChevronRight,
+  MoreHorizontal,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,8 +49,9 @@ import { Evidence } from "./evidence";
 import { AmbiguityRadar } from "./ambiguity-radar";
 import { LivingBrief } from "./living-brief";
 import { Timeline } from "./timeline";
+import { BriefAndChecklist } from "./brief-checklist";
 
-type PrimarySection = "evidence" | "decisions" | "history";
+type PrimarySection = "evidence" | "decisions" | "brief_checklist" | "history";
 type EvidenceSubTab = "lens" | "radar";
 type DecisionsSubTab = "all" | "in_scope" | "pending" | "excluded" | "conflicts" | "duplicates";
 type HistorySubTab = "timeline" | "brief";
@@ -81,6 +92,34 @@ export function Review({
   const [editValue, setEditValue] = useState("");
   const [supplyItem, setSupplyItem] = useState<Item | null>(null);
   const [supplyValue, setSupplyValue] = useState("");
+  const [density, setDensity] = useState<"compact" | "comfortable">(() => {
+    if (typeof window === "undefined") return "compact";
+    try {
+      const saved = window.localStorage.getItem("insight.decisions.density");
+      return saved === "comfortable" ? "comfortable" : "compact";
+    } catch {
+      return "compact";
+    }
+  });
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  const toggleDensity = (next: "compact" | "comfortable") => {
+    setDensity(next);
+    try {
+      window.localStorage.setItem("insight.decisions.density", next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const report = readiness(state.items, state.projectType);
   const source = getSourceText(state, 1);
@@ -458,18 +497,18 @@ export function Review({
         </GradientButton>
       </div>
 
-      {/* Gradient Verdict Card */}
-      <GlassCard
-        className={`p-5 sm:p-6 border ${
-          isReady
-            ? "border-emerald-500/35 bg-gradient-to-br from-emerald-500/10 via-card/80 to-cyan-500/10"
-            : "border-amber-500/35 bg-gradient-to-br from-amber-500/10 via-card/80 to-rose-500/10"
-        }`}
-        aria-label="Readiness"
-      >
-        <div className="grid md:grid-cols-[280px_1fr] gap-6 items-start">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
+      {/* Phase 1: Two equal square-ish boxes (Scope Readiness + Original Request) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <GlassCard
+          className={`p-5 sm:p-6 border flex flex-col justify-between lg:aspect-square lg:max-h-[440px] overflow-y-auto ${
+            isReady
+              ? "border-emerald-500/35 bg-gradient-to-br from-emerald-500/10 via-card/80 to-cyan-500/10"
+              : "border-amber-500/35 bg-gradient-to-br from-amber-500/10 via-card/80 to-rose-500/10"
+          }`}
+          aria-label="Readiness"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <span className="eyebrow">Scope readiness</span>
               <Popover>
                 <PopoverTrigger asChild>
@@ -483,22 +522,22 @@ export function Review({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="text-xs leading-relaxed">
-                  Blockers = unresolved Blocks-Quote topics, counted once each, plus open conflicts.
-                  Ready also requires every Confirmed item to be approved via the Human Approval
-                  Gate. Confirmed means explicitly stated by the client, not agreed.
+                  Blockers = unresolved Blocks-Quote topics, counted once each, plus open
+                  conflicts. Ready also requires every Confirmed item to be approved via the Human
+                  Approval Gate. Confirmed means explicitly stated by the client, not agreed.
                 </PopoverContent>
               </Popover>
             </div>
             <div className="flex items-center gap-2.5">
               {isReady ? (
                 <CheckCircle2
-                  size={22}
+                  size={24}
                   className="text-emerald-600 dark:text-emerald-400 shrink-0"
                   aria-hidden="true"
                 />
               ) : (
                 <TriangleAlert
-                  size={22}
+                  size={24}
                   className="text-amber-600 dark:text-amber-400 shrink-0"
                   aria-hidden="true"
                 />
@@ -507,44 +546,50 @@ export function Review({
                 {report.verdict}
               </h2>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">{report.designMessage}</p>
+            <p className="text-xs text-muted-foreground">{report.designMessage}</p>
           </div>
 
-          <div>
-            <div className="eyebrow mb-2.5">Quote blockers</div>
-            <div className="flex flex-wrap gap-2">
-              {report.blockers.map((q) => (
-                <Chip
-                  key={q.id}
-                  onClick={() =>
-                    jumpToCard(
-                      q.itemIds.find(
-                        (id) => state.items.find((i) => i.id === id)?.status === "Missing",
-                      ) ??
-                        q.itemIds[0] ??
-                        "",
-                    )
-                  }
-                >
-                  {q.topic.replaceAll("_", " ")}
-                </Chip>
-              ))}
-              {report.conflicts.map((i) => (
-                <Chip key={i.id} onClick={() => jumpToCard(i.id)}>
-                  {i.label}
-                </Chip>
-              ))}
-              {!report.blockers.length && !report.conflicts.length && (
-                <span className="text-xs text-muted-foreground">No unresolved quote topics</span>
-              )}
+          <div className="pt-4 border-t border-border/60 space-y-3">
+            <div>
+              <div className="eyebrow mb-2">Quote blockers</div>
+              <div className="flex flex-wrap gap-1.5">
+                {report.blockers.map((q) => (
+                  <Chip
+                    key={q.id}
+                    onClick={() =>
+                      jumpToCard(
+                        q.itemIds.find(
+                          (id) => state.items.find((i) => i.id === id)?.status === "Missing",
+                        ) ??
+                          q.itemIds[0] ??
+                          "",
+                      )
+                    }
+                  >
+                    {q.topic.replaceAll("_", " ")}
+                  </Chip>
+                ))}
+                {report.conflicts.map((i) => (
+                  <Chip key={i.id} onClick={() => jumpToCard(i.id)}>
+                    {i.label}
+                  </Chip>
+                ))}
+                {!report.blockers.length && !report.conflicts.length && (
+                  <span className="text-xs text-muted-foreground">No unresolved quote topics</span>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
-              <ShieldCheck size={14} className="text-indigo-500" />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <ShieldCheck size={14} className="text-indigo-500 shrink-0" />
               <span>{report.pending} Confirmed items awaiting human approval</span>
             </div>
           </div>
+        </GlassCard>
+
+        <div className="lg:aspect-square lg:max-h-[440px] flex flex-col min-h-0">
+          <Evidence source={source} items={state.items} />
         </div>
-      </GlassCard>
+      </div>
 
       {/* Status Counts */}
       <div className="flex flex-wrap items-center gap-2" aria-label="Requirement counts">
@@ -617,6 +662,20 @@ export function Review({
           <button
             type="button"
             role="tab"
+            aria-selected={section === "brief_checklist"}
+            onClick={() => setSection("brief_checklist")}
+            className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              section === "brief_checklist"
+                ? "btn-gradient text-white shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <ClipboardCheck size={14} />
+            Brief &amp; Checklist
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={section === "history"}
             onClick={() => setSection("history")}
             className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
@@ -684,21 +743,182 @@ export function Review({
       )}
 
       {section === "decisions" && (
-        <div>
-          {renderRequirementCards(
-            state.items.filter((i) => matchesDecisionFilter(i, decisionsSub, duplicateIds)),
-            decisionsSub === "conflicts"
-              ? "No conflicts detected"
-              : decisionsSub === "duplicates"
-                ? "No duplicate items"
-                : "No items in this view",
-            decisionsSub === "conflicts"
-              ? "All statements in this brief are consistent with each other."
-              : decisionsSub === "duplicates"
-                ? "No duplicate requirements were found across the extracted items."
-                : "Approve, reject, or clarify requirements in Evidence Lens to organize decisions here.",
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              Approve or reject here. Open any row for the full comment.
+            </p>
+            <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
+              <button
+                type="button"
+                onClick={() => toggleDensity("compact")}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+                  density === "compact"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Compact
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleDensity("comfortable")}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+                  density === "comfortable"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Comfortable
+              </button>
+            </div>
+          </div>
+
+          {density === "comfortable" ? (
+            renderRequirementCards(
+              state.items.filter((i) => matchesDecisionFilter(i, decisionsSub, duplicateIds)),
+              decisionsSub === "conflicts"
+                ? "No conflicts detected"
+                : decisionsSub === "duplicates"
+                  ? "No duplicate items"
+                  : "No items in this view",
+              decisionsSub === "conflicts"
+                ? "All statements in this brief are consistent with each other."
+                : decisionsSub === "duplicates"
+                  ? "No duplicate requirements were found across the extracted items."
+                  : "Approve, reject, or clarify requirements in Evidence Lens to organize decisions here.",
+            )
+          ) : (
+            <div className="space-y-2">
+              {state.items
+                .filter((i) => matchesDecisionFilter(i, decisionsSub, duplicateIds))
+                .map((item, idx) => {
+                  const isExpanded = expandedIds.has(item.id);
+                  const isMissingUnfilled =
+                    item.status === "Missing" &&
+                    (item.value === "To be confirmed" || !String(item.value).trim());
+                  const exp = explainItem(item, state.projectType);
+
+                  return (
+                    <GlassCard key={item.id} className="overflow-hidden">
+                      <div className="min-h-[56px] px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleExpand(item.id)}
+                            aria-label={isExpanded ? `Collapse ${item.label}` : `Expand ${item.label}`}
+                            className="p-1 rounded-lg hover:bg-muted cursor-pointer shrink-0"
+                          >
+                            {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                          </button>
+                          <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                            REQ-{String(idx + 1).padStart(3, "0")}
+                          </span>
+                          <StatusBadge status={item.status} />
+                          <span className="font-medium text-xs text-foreground truncate">
+                            {item.label}
+                          </span>
+                          {item.quote && (
+                            <span className="hidden md:inline-block font-mono text-[11px] text-muted-foreground truncate max-w-[200px] bg-muted/60 px-2 py-0.5 rounded">
+                              “{item.quote}”
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="status-badge">
+                            {item.approvalState.replaceAll("_", " ")}
+                          </span>
+                          <Button
+                            size="icon"
+                            variant={item.approvalState === "approved" ? "default" : "ghost"}
+                            className="h-7 w-7 rounded-lg"
+                            aria-label={`Approve ${item.label}`}
+                            onClick={() => {
+                              if (isMissingUnfilled) {
+                                setSupplyItem(item);
+                                setSupplyValue("");
+                                return;
+                              }
+                              approve(item.id);
+                              toast.success(`Approved "${item.label}".`);
+                            }}
+                          >
+                            <Check size={13} />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant={item.approvalState === "rejected" ? "destructive" : "ghost"}
+                            className="h-7 w-7 rounded-lg"
+                            aria-label={`Reject ${item.label}`}
+                            onClick={() => {
+                              reject(item.id);
+                              toast.success(`Moved "${item.label}" to Explicit Exclusions.`);
+                            }}
+                          >
+                            <X size={13} />
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 rounded-lg"
+                                aria-label={`More actions for ${item.label}`}
+                              >
+                                <MoreHorizontal size={13} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => startEdit(item)}>
+                                <Pencil size={12} className="mr-2" /> Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  clarify(item.id);
+                                  toast.success(`Marked "${item.label}" for clarification.`);
+                                }}
+                              >
+                                <MessageCircleQuestion size={12} className="mr-2" /> Clarify
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  pending(item.id);
+                                  toast.success(`Marked "${item.label}" pending.`);
+                                }}
+                              >
+                                <Clock size={12} className="mr-2" /> Pending
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <div className="px-4 pb-4 pt-2 border-t border-border/60 bg-muted/20 text-xs space-y-2">
+                          {item.quote && <p className="italic text-foreground">“{item.quote}”</p>}
+                          <p className="text-muted-foreground">{exp.why}</p>
+                          <div className="provenance">
+                            {item.source.type} · v{item.sourceVersion} · {item.ruleId}
+                          </div>
+                        </div>
+                      )}
+                    </GlassCard>
+                  );
+                })}
+            </div>
           )}
         </div>
+      )}
+
+      {section === "brief_checklist" && (
+        <BriefAndChecklist
+          onJumpToEvidence={jumpToCard}
+          onSupplyMissing={(item) => {
+            setSupplyItem(item);
+            setSupplyValue("");
+          }}
+        />
       )}
 
       {section === "history" && historySub === "timeline" && (
