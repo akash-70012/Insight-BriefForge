@@ -176,12 +176,15 @@ function AdminInboxPage() {
                   dbConnected ? "bg-emerald-500" : "bg-rose-500"
                 }`}
               />
-              {dbConnected ? "Connected to database" : "Not connected"}
+              <span className="hidden sm:inline">
+                {dbConnected ? "Connected to database" : "Not connected"}
+              </span>
+              <span className="sm:hidden">{dbConnected ? "Connected" : "Offline"}</span>
             </span>
             <OutlineButton asChild size="sm">
-              <Link to="/">
+              <Link to="/" aria-label="Back to home">
                 <ArrowLeft size={13} />
-                Back to home
+                <span className="hidden sm:inline">Back to home</span>
               </Link>
             </OutlineButton>
             <OutlineButton
@@ -200,12 +203,13 @@ function AdminInboxPage() {
             <ThemeToggle className="h-8 w-8" />
             <OutlineButton
               size="sm"
+              aria-label="Sign out"
               onClick={() => {
                 void signOutPortalAdmin().then(() => navigate({ to: "/admin" }));
               }}
             >
               <LogOut size={13} />
-              Sign out
+              <span className="hidden sm:inline">Sign out</span>
             </OutlineButton>
           </div>
         </div>

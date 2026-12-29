@@ -128,10 +128,10 @@ export function Landing() {
 
       {/* Sticky Glass Navbar */}
       <header className="glass-header sticky top-0 z-40">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
           <Link
             to="/"
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl shrink-0"
           >
             <BrandLogo size="sm" />
           </Link>
@@ -159,18 +159,23 @@ export function Landing() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <OutlineButton asChild size="md" className="border-indigo-500/40 font-semibold">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <OutlineButton
+              asChild
+              size="sm"
+              className="sm:h-9 sm:px-3.5 border-indigo-500/40 font-semibold"
+            >
               <Link to="/admin">
-                <ShieldCheck size={15} className="text-indigo-500" />
-                <span>Admin Portal</span>
+                <ShieldCheck size={14} className="text-indigo-500 shrink-0" />
+                <span className="hidden sm:inline">Admin Portal</span>
+                <span className="sm:hidden">Admin</span>
               </Link>
             </OutlineButton>
-            <ThemeToggle className="h-9 w-9" />
-            <GradientButton asChild size="md">
+            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9" />
+            <GradientButton asChild size="sm" className="sm:h-9 sm:px-4">
               <Link to="/client">
                 Get started
-                <ArrowRight size={15} />
+                <ArrowRight size={14} />
               </Link>
             </GradientButton>
           </div>
