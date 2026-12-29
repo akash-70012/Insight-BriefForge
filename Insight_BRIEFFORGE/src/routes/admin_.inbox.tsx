@@ -6,11 +6,9 @@ import { FULL_NAME } from "@/config/brand";
 import { supabase } from "@/lib/supabase";
 import {
   deletePortalRequest,
-  getLocalPortalRequestsSync,
   isPortalAdminSignedIn,
   listPortalRequests,
   signOutPortalAdmin,
-  type PortalRequest,
 } from "@/lib/portal-store";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -59,8 +57,9 @@ const STATUS_FILTERS = ["all", "new", "analyzing", "reviewed", "closed"] as cons
 function AdminInboxPage() {
   const navigate = useNavigate();
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [rows, setRows] = useState<RequestRow[]>(() => getLocalPortalRequestsSync() as RequestRow[]);
-  const [loading, setLoading] = useState(() => getLocalPortalRequestsSync().length === 0);
+  const [rows, setRows] = useState<RequestRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dbConnected, setDbConnected] = useState(false);
   const [filter, setFilter] = useState<(typeof STATUS_FILTERS)[number]>("all");
   const [query, setQuery] = useState("");
 
@@ -160,6 +159,20 @@ function AdminInboxPage() {
             <BrandLogo size="sm" />
           </Link>
           <div className="flex items-center gap-2">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+                dbConnected
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  dbConnected ? "bg-emerald-500" : "bg-rose-500"
+                }`}
+              />
+              {dbConnected ? "Connected to database" : "Not connected"}
+            </span>
             <OutlineButton asChild size="sm">
               <Link to="/">
                 <ArrowLeft size={13} />

@@ -50,40 +50,30 @@ const TYPE_ICONS: Record<ProjectType, typeof Globe> = {
 const CLIENT_SAMPLES: {
   id: string;
   label: string;
-  name: string;
-  email: string;
   projectType: ProjectType;
   text: string;
 }[] = [
   {
     id: "golden",
     label: "Golden Brief",
-    name: "Aarav Sharma",
-    email: "aarav@studio.example",
     projectType: "Website",
     text: GOLDEN_SAMPLE,
   },
   {
     id: "ecommerce",
     label: "E-commerce Store",
-    name: "Priya Nair",
-    email: "priya@craftstore.example",
     projectType: "E-commerce",
     text: "We need an online store for 40 products, by 15 March, budget ₹50,000. I'll send the photos.",
   },
   {
     id: "mobile",
     label: "Mobile App MVP",
-    name: "Rohan Verma",
-    email: "rohan@fitapp.example",
     projectType: "Mobile App",
     text: "We need an iOS and Android booking app with push notifications and user login. No social feed. Budget around $12,000, launch in 8 weeks.",
   },
   {
     id: "uiux",
     label: "UI/UX Redesign",
-    name: "Maya Patel",
-    email: "maya@saas.example",
     projectType: "UI/UX",
     text: "Looking for a modern Figma redesign of our SaaS dashboard, maybe 10 screens, dark mode if possible. Brand guidelines will be shared.",
   },
@@ -206,8 +196,6 @@ function ClientPortalPage() {
                     <Chip
                       key={s.id}
                       onClick={() => {
-                        setName(s.name);
-                        setEmail(s.email);
                         setProjectType(s.projectType);
                         setRequestText(s.text);
                         setError(null);
