@@ -66,7 +66,7 @@ describe("Brief & Checklist helpers", () => {
     );
     const approvedAll = items.map((i) => ({ ...i, approvalState: "approved" as const }));
     const summary = buildBriefSummarySentence(approvedAll, "Website");
-    expect(summary).not.toContain("user registration");
+    expect(summary).toContain("Excluded: user registration");
     expect(summary).not.toContain("online payment");
 
     const grouped = groupChecklistItems(items);
