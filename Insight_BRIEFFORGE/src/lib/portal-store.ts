@@ -1,6 +1,10 @@
 import { supabase } from "./supabase";
 import type { ProjectType } from "@/types";
 
+const env = import.meta.env as Record<string, string | undefined>;
+export const DEMO_ADMIN_EMAIL = env["VITE_DEMO_ADMIN_EMAIL"] ?? "";
+export const DEMO_ADMIN_PASSWORD = env["VITE_DEMO_ADMIN_PASSWORD"] ?? "";
+
 export interface PortalRequest {
   id: string;
   ref: string;
