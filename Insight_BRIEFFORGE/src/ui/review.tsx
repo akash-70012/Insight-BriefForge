@@ -729,7 +729,7 @@ export function Review({
 
       {/* Active Content */}
       {section === "evidence" && evidenceSub === "lens" && (
-        <section aria-label="Requirement cards" className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <section aria-label="Requirement cards" className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {renderRequirementCards(
             state.items,
             "No requirements extracted",
